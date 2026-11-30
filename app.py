@@ -97,6 +97,15 @@ app.config["SESSION_COOKIE_SECURE"] = os.environ.get("ELDEN_ENV") == "production
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
 app.config["SESSION_REFRESH_EACH_REQUEST"] = True
 
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    if os.environ.get("ELDEN_ENV") == "production":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    return response
+
+
 create_tables()
 
 
