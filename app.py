@@ -442,6 +442,11 @@ def paystack_callback():
 
 
 @app.route("/")
+def landing():
+    return render_template("landing.html")
+
+
+@app.route("/dashboard")
 @login_required
 @subscription_required
 def home():

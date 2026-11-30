@@ -92,7 +92,7 @@ def select_subscription_plan(business_id, plan_code):
 
     try:
         plan = connection.execute("""
-            SELECT id, plan_name
+            SELECT id
             FROM subscription_plans
             WHERE plan_code = ? AND is_active = 1
         """, (plan_code,)).fetchone()
@@ -111,16 +111,6 @@ def select_subscription_plan(business_id, plan_code):
 
         if subscription["status"] == "active":
             return False, "Your paid subscription is already active."
-
-        connection.execute("""
-            UPDATE subscriptions
-            SET plan_id = ?,
-                plan_name = ?,
-                updated_at = CURRENT_TIMESTAMP
-            WHERE business_id = ?
-        """, (plan["id"], plan["plan_name"], business_id))
-
-        connection.commit()
 
         return True, "Plan selected successfully. Payment is still required."
 
