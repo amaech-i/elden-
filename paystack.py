@@ -24,7 +24,7 @@ def initialize_transaction(email, amount_naira, reference, callback_url=None):
     if not isinstance(reference, str):
         return False, "Invalid payment reference."
 
-    if not re.fullmatch(r"[A-Za-z0-9.=\\-]+", reference):
+    if not re.fullmatch(r"[A-Za-z0-9-]{1,100}", reference):
         return False, "Invalid payment reference."
 
     payload = {
@@ -79,7 +79,7 @@ def verify_transaction(reference):
     if not isinstance(reference, str):
         return False, "Invalid payment reference."
 
-    if not re.fullmatch(r"[A-Za-z0-9.=\\-]+", reference):
+    if not re.fullmatch(r"[A-Za-z0-9-]{1,100}", reference):
         return False, "Invalid payment reference."
 
     headers = {
