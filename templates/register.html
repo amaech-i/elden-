@@ -3,36 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Elden Account</title>
+    <meta name="theme-color" content="#123c30">
+    <title>Create Account - Elden</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 16px;
+            background: #f4f7f5;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            background: #fff;
+            padding: 36px;
+            border-radius: 16px;
+            box-shadow: 0 8px 35px rgba(18,60,48,.09);
+        }
+        .auth-brand {
+            color: #123c30;
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 28px;
+        }
+        .auth-card h1 {
+            color: #123c30;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+        .auth-subtitle {
+            color: #66736c;
+            margin-bottom: 26px;
+        }
+        .auth-card form {
+            max-width: none;
+            gap: 9px;
+        }
+        .auth-card label {
+            color: #263c32;
+            font-size: 14px;
+        }
+        .auth-card input {
+            box-sizing: border-box;
+            padding: 14px;
+            border: 1px solid #dce5df;
+            border-radius: 9px;
+            background: #fbfcfb;
+        }
+        .auth-card input:focus {
+            outline: 2px solid #b6d5c3;
+            border-color: #26734f;
+        }
+        .auth-card button {
+            background: #123c30;
+            border-radius: 9px;
+            padding: 15px;
+            font-weight: 700;
+            margin-top: 18px;
+        }
+        .auth-card button:hover {
+            background: #1d5943;
+        }
+        .auth-error {
+            background: #fff0ef;
+            color: #a12c25;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+        .auth-footer {
+            color: #66736c;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-top: 23px;
+        }
+        .auth-card a {
+            color: #176b49;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-card a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 27px 21px;
+            }
+            .auth-card h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <main class="container">
-        <h1>Create Your Elden Account</h1>
-        <p>Register to start managing your business.</p>
+    <main class="auth-page">
+        <section class="auth-card">
+            <div class="auth-brand">elden.</div>
 
-        {% if error %}
-            <p>{{ error }}</p>
-        {% endif %}
+            <h1>Create Your Account</h1>
+            <p class="auth-subtitle">
+                Start managing your business with Elden.
+            </p>
 
-        <form method="POST">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <label>Full Name</label>
-            <input type="text" name="full_name" required>
+            {% if error %}
+                <p class="auth-error">{{ error }}</p>
+            {% endif %}
 
-            <label>Email Address</label>
-            <input type="email" name="email" required>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label>Password</label>
-            <input type="password" name="password" minlength="8" required>
+                <label for="full_name">Full Name</label>
+                <input id="full_name" type="text" name="full_name"
+                       autocomplete="name" placeholder="Enter your full name" required>
 
-            <button type="submit">Create Account</button>
-        </form>
+                <label for="email">Email Address</label>
+                <input id="email" type="email" name="email"
+                       autocomplete="email" placeholder="Enter your email" required>
 
-        <p>
-            By creating an account, you acknowledge our
-            <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
-        </p>
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password"
+                       autocomplete="new-password" minlength="8"
+                       placeholder="At least 8 characters" required>
+
+                <button type="submit">Create Account</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account?
+                    <a href="{{ url_for('login') }}">Log in</a>
+                </p>
+                <p>
+                    By creating an account, you acknowledge our
+                    <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
+                </p>
+            </div>
+        </section>
     </main>
 </body>
 </html>
