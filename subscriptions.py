@@ -6,43 +6,67 @@ def subscription_allows_access(business_id):
     connection = get_connection()
 
     try:
-        subscription = connection.execute("""
-            SELECT status, trial_ends_at, current_period_end
-            FROM subscriptions
-            WHERE business_id = ?
-        """, (business_id,)).fetchone()
+        for attempt in range(2):
+            subscription = connection.execute("""
+                SELECT status, trial_ends_at, current_period_end
+                FROM subscriptions
+                WHERE business_id = ?
+            """, (business_id,)).fetchone()
 
-        if subscription is None:
-            return False, "No subscription found."
+            if subscription is None:
+                return False, "No subscription found."
 
-        now = datetime.now(timezone.utc)
-        status = subscription["status"]
+            now = datetime.now(timezone.utc)
+            status = subscription["status"]
 
-        if status == "trialing":
-            end_date = subscription["trial_ends_at"]
+            if status == "trialing":
+                stored_end_date = subscription["trial_ends_at"]
+                expiry_column = "trial_ends_at"
+            elif status == "active":
+                stored_end_date = subscription["current_period_end"]
+                expiry_column = "current_period_end"
+            else:
+                return False, "Subscription is not active."
 
-        elif status == "active":
-            end_date = subscription["current_period_end"]
+            if not stored_end_date:
+                return False, "Subscription end date is missing."
 
-        else:
-            return False, "Subscription is not active."
+            end_date = datetime.fromisoformat(str(stored_end_date))
 
-        if not end_date:
-            return False, "Subscription end date is missing."
+            if end_date.tzinfo is None:
+                end_date = end_date.replace(tzinfo=timezone.utc)
 
-        end_date = datetime.fromisoformat(end_date)
+            if end_date > now:
+                return True, "Subscription access allowed."
 
-        if end_date.tzinfo is None:
-            end_date = end_date.replace(tzinfo=timezone.utc)
+            cursor = connection.execute(f"""
+                UPDATE subscriptions
+                SET status = 'expired',
+                    updated_at = ?
+                WHERE business_id = ?
+                  AND status = ?
+                  AND {expiry_column} = ?
+            """, (
+                now.isoformat(),
+                business_id,
+                status,
+                stored_end_date
+            ))
 
-        if end_date > now:
-            return True, "Subscription access allowed."
+            if cursor.rowcount == 1:
+                connection.commit()
+                return False, "Subscription has expired."
 
-        return False, "Subscription has expired."
+            connection.rollback()
+
+        return False, "Subscription changed. Please refresh and try again."
+
+    except Exception:
+        connection.rollback()
+        raise
 
     finally:
         connection.close()
-
 
 def get_subscription(business_id):
     connection = get_connection()
