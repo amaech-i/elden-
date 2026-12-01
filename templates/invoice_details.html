@@ -29,7 +29,7 @@
             <p><strong>Address:</strong> {{ settings.address }}</p>
         {% endif %}
 
-        <button type="button" onclick="window.print()">Print Invoice</button>
+        <button type="button" data-print-invoice>Print Invoice</button>
 
         <h2>Invoice Details</h2>
 
@@ -92,5 +92,6 @@
 
         <a href="{{ url_for('invoices_page') }}">Back to Invoices</a>
     </main>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>

@@ -60,7 +60,7 @@
 
                 <form method="POST"
                       action="{{ url_for('delete_customer_page', customer_id=customer.id) }}"
-                      onsubmit="return confirm('Are you sure you want to delete this customer?');">
+                      data-confirm="Are you sure you want to delete this customer?">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit">Delete Customer</button>
                 </form>
@@ -73,5 +73,6 @@
     <p><a href="/">Back to Dashboard</a></p>
 </main>
 
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>

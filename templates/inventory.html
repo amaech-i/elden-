@@ -87,7 +87,7 @@
                             <form method="POST"
                                   action="{{ url_for('delete_inventory_product', product_id=product['id']) }}"
                                   style="display:inline;"
-                                  onsubmit="return confirm('Delete this product?');">
+                                  data-confirm="Delete this product?">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="delete-button">Delete</button>
                             </form>
@@ -102,5 +102,6 @@
         </section>
     </main>
 </div>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>
