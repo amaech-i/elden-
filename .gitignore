@@ -33,3 +33,5 @@ templates/subscription.html?*
 
 # Local recovery backups
 backups/
+
+*.before_*
