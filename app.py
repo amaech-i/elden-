@@ -30,7 +30,7 @@ from sales import (
 from expenses import get_expense_report
 from invoices import create_invoice, update_invoice_status, get_customer_debts, get_customer_invoices
 from customers import add_customer, get_all_customers, update_customer, delete_customer
-from users import register_user, verify_login
+from users import register_user, verify_login, user_belongs_to_business
 from subscriptions import (
     subscription_allows_access,
     get_subscription_details,
@@ -52,9 +52,13 @@ from paystack import initialize_transaction
 def login_required(view):
     @wraps(view)
     def wrapped_view(*args, **kwargs):
-        if "user_id" not in session or "business_id" not in session:
+        user_id = session.get("user_id")
+        business_id = session.get("business_id")
+
+        if not user_belongs_to_business(user_id, business_id):
             session.clear()
             return redirect(url_for("login"))
+
         return view(*args, **kwargs)
     return wrapped_view
 

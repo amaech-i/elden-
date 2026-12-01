@@ -104,3 +104,22 @@ def verify_login(email, password):
 
     finally:
         connection.close()
+
+
+def user_belongs_to_business(user_id, business_id):
+    if user_id is None or business_id is None:
+        return False
+
+    connection = get_connection()
+
+    try:
+        user = connection.execute("""
+            SELECT id
+            FROM users
+            WHERE id = ? AND business_id = ?
+        """, (user_id, business_id)).fetchone()
+
+        return user is not None
+
+    finally:
+        connection.close()
