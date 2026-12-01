@@ -30,3 +30,6 @@ migrate_to_postgres.py *
 database_rebuilt.py
 
 templates/subscription.html?*
+
+# Local recovery backups
+backups/
