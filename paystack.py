@@ -6,11 +6,33 @@ import requests
 PAYSTACK_BASE_URL = "https://api.paystack.co"
 
 
-def initialize_transaction(email, amount_naira, reference, callback_url=None):
-    secret_key = os.environ.get("PAYSTACK_SECRET_KEY", "")
+def get_paystack_secret_key():
+    environment = os.environ.get(
+        "ELDEN_ENV", "development"
+    ).strip().lower()
 
-    if not secret_key.startswith("sk_test_"):
-        return False, "A Paystack test secret key is required."
+    if environment == "production":
+        expected_prefix = "sk_live_"
+    elif environment in ("development", "test"):
+        expected_prefix = "sk_test_"
+    else:
+        return None
+
+    secret_key = os.environ.get(
+        "PAYSTACK_SECRET_KEY", ""
+    ).strip()
+
+    if not secret_key.startswith(expected_prefix):
+        return None
+
+    return secret_key
+
+
+def initialize_transaction(email, amount_naira, reference, callback_url=None):
+    secret_key = get_paystack_secret_key()
+
+    if not secret_key:
+        return False, "Paystack secret key does not match the current environment."
 
     if not isinstance(amount_naira, int) or isinstance(amount_naira, bool):
         return False, "Amount must be a whole number."
@@ -71,10 +93,10 @@ def initialize_transaction(email, amount_naira, reference, callback_url=None):
 
 
 def verify_transaction(reference):
-    secret_key = os.environ.get("PAYSTACK_SECRET_KEY", "")
+    secret_key = get_paystack_secret_key()
 
-    if not secret_key.startswith("sk_test_"):
-        return False, "A Paystack test secret key is required."
+    if not secret_key:
+        return False, "Paystack secret key does not match the current environment."
 
     if not isinstance(reference, str):
         return False, "Invalid payment reference."

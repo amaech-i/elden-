@@ -195,11 +195,10 @@ def plans_page():
 @app.route("/paystack-checkout", methods=["POST"])
 @login_required
 def paystack_checkout():
-    if os.environ.get("ELDEN_ENV") == "production":
-        return "Paystack test checkout is disabled in production.", 403
+    from paystack import get_paystack_secret_key
 
-    if not os.environ.get("PAYSTACK_SECRET_KEY", "").startswith("sk_test_"):
-        return "Paystack test secret key is not configured.", 503
+    if not get_paystack_secret_key():
+        return "Paystack secret key does not match the current environment.", 503
 
     plan_code = request.form.get("plan_code", "").strip()
 
@@ -368,13 +367,12 @@ def subscription_page():
 @app.route("/paystack/webhook", methods=["POST"])
 @csrf.exempt
 def paystack_webhook():
-    if os.environ.get("ELDEN_ENV") == "production":
-        return "Test webhook disabled in production.", 403
+    from paystack import get_paystack_secret_key
 
-    secret_key = os.environ.get("PAYSTACK_SECRET_KEY", "")
+    secret_key = get_paystack_secret_key()
 
-    if not secret_key.startswith("sk_test_"):
-        return "Paystack test key is not configured.", 503
+    if not secret_key:
+        return "Paystack secret key does not match the current environment.", 503
 
     signature = request.headers.get("x-paystack-signature", "")
     payload = request.get_data()
