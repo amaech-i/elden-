@@ -66,7 +66,7 @@
 
             {% if products %}
             <div style="overflow-x:auto;">
-                <table>
+                <table class="inventory-table">
                     <tr>
                         <th>Name</th>
                         <th>Selling Price</th>
@@ -77,11 +77,11 @@
 
                     {% for product in products %}
                     <tr>
-                        <td>{{ product['name'] }}</td>
-                        <td>₦{{ "%.2f"|format(product['selling_price']) }}</td>
-                        <td>₦{{ "%.2f"|format(product['cost_price']) }}</td>
-                        <td>{{ product['quantity'] }}</td>
-                        <td>
+                        <td data-label="Product name">{{ product['name'] }}</td>
+                        <td data-label="Selling price">₦{{ "%.2f"|format(product['selling_price']) }}</td>
+                        <td data-label="Cost price">₦{{ "%.2f"|format(product['cost_price']) }}</td>
+                        <td data-label="Quantity">{{ product['quantity'] }}</td>
+                        <td data-label="Actions">
                             <a href="{{ url_for('edit_inventory_product', product_id=product['id']) }}">Edit</a>
 
                             <form method="POST"

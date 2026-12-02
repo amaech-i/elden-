@@ -193,3 +193,179 @@ th {
         white-space: nowrap;
     }
 }
+
+/* ELDEN MOBILE DESIGN IMPROVEMENTS */
+.content {
+    min-width: 0;
+}
+
+.section {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #edf0ee;
+    box-shadow: 0 4px 16px #123c3008;
+}
+
+.section h2 {
+    font-size: 19px;
+    color: #123c30;
+}
+
+input, button, select, textarea {
+    font-family: inherit;
+}
+
+button {
+    min-height: 44px;
+    font-weight: 600;
+}
+
+button:hover {
+    filter: brightness(1.08);
+}
+
+.delete-button {
+    background: #fff0f0;
+    color: #b42318;
+    border: 1px solid #f3c5c2;
+    padding: 9px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+table {
+    min-width: 600px;
+}
+
+@media (max-width: 650px) {
+    .sidebar {
+        padding: 14px 12px;
+    }
+
+    .logo {
+        font-size: 25px;
+        margin-bottom: 12px;
+    }
+
+    .sidebar nav {
+        padding-bottom: 5px;
+    }
+
+    .sidebar a {
+        font-size: 13px;
+        padding: 11px;
+    }
+
+    .content {
+        padding: 14px;
+    }
+
+    .topbar {
+        margin-bottom: 18px;
+    }
+
+    .topbar h1 {
+        font-size: 25px;
+    }
+
+    .section {
+        padding: 17px;
+        margin-top: 15px;
+        border-radius: 12px;
+    }
+
+    form {
+        max-width: 100%;
+    }
+
+    form input {
+        min-height: 46px;
+    }
+
+    form button {
+        width: 100%;
+    }
+
+    .section > div {
+        max-width: 100%;
+    }
+
+    table {
+        min-width: 600px;
+    }
+
+    th, td {
+        padding: 11px 9px;
+        font-size: 13px;
+    }
+
+    .delete-button {
+        width: auto;
+        min-height: 36px;
+        margin: 3px;
+    }
+}
+
+@media (max-width: 360px) {
+    .content {
+        padding: 10px;
+    }
+
+    .section {
+        padding: 13px;
+    }
+}
+
+/* MOBILE INVENTORY PRODUCT CARDS */
+@media (max-width: 650px) {
+    .inventory-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: visible;
+    }
+
+    .inventory-table tr:first-child {
+        display: none;
+    }
+
+    .inventory-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .inventory-table tbody tr {
+        display: block;
+        background: #fff;
+        border: 1px solid #e4ebe7;
+        border-radius: 12px;
+        padding: 8px 13px;
+        margin-bottom: 13px;
+        box-shadow: 0 3px 10px #123c3008;
+    }
+
+    .inventory-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 11px 2px;
+        border-bottom: 1px solid #edf0ee;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .inventory-table td::before {
+        content: attr(data-label);
+        color: #718078;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .inventory-table td:last-child {
+        border-bottom: 0;
+        flex-wrap: wrap;
+    }
+}

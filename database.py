@@ -1,7 +1,7 @@
 import os
 import sqlite3
 
-DATABASE = "elden.db"
+DATABASE = os.environ.get("ELDEN_SQLITE_PATH", "elden.db")
 
 
 def get_connection():

@@ -926,10 +926,10 @@ def settings_page():
     )
 
 
-if __name__ == "__main__":
-    app.run(debug=os.environ.get("ELDEN_ENV") != "production")
-
-
 @app.route("/privacy")
 def privacy():
     return render_template("privacy.html")
+
+
+if __name__ == "__main__":
+    app.run(debug=os.environ.get("ELDEN_ENV") != "production")
