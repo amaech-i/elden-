@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elden Owner Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <h1>Elden Admin</h1>
+    <p>Platform overview</p>
+</header>
+<main>
+    <h2>Business registrations</h2>
+    <div class="cards">
+        <div class="card"><h3>Total businesses</h3><p>{{ stats.total_businesses }}</p></div>
+        <div class="card"><h3>Active subscriptions</h3><p>{{ stats.active_businesses }}</p></div>
+        <div class="card"><h3>Paid businesses</h3><p>{{ stats.paid_businesses }}</p></div>
+        <div class="card"><h3>Free trials</h3><p>{{ stats.trial_businesses }}</p></div>
+        <div class="card"><h3>Expired subscriptions</h3><p>{{ stats.expired_businesses }}</p></div>
+        <div class="card"><h3>Registered today</h3><p>{{ stats.registrations_today }}</p></div>
+        <div class="card"><h3>Verified Paystack revenue</h3><p>₦{{ "{:,.2f}".format(stats.total_revenue) }}</p></div>
+        <div class="card"><h3>Successful Paystack payments</h3><p>{{ stats.successful_payments }}</p></div>
+    </div>
+
+    <h2>Recent businesses</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr><th>Business</th><th>Registration date</th><th>Plan</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for business in recent_businesses %}
+                <tr>
+                    <td>{{ business.business_name }}</td>
+                    <td>{{ business.created_at }}</td>
+                    <td>{{ business.plan_name or "No plan" }}</td>
+                    <td>{{ business.status or "No subscription" }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No businesses registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p><a href="{{ url_for('home') }}">Back to business dashboard</a></p>
+    <form method="POST" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Log Out</button>
+    </form>
+</main>
+</body>
+</html>

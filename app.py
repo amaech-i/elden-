@@ -484,6 +484,91 @@ def home():
         total_products=len(products)
     )
 
+
+@app.route("/admin")
+@login_required
+def admin():
+    admin_email = os.environ.get(
+        "ELDEN_ADMIN_EMAIL", ""
+    ).strip().lower()
+
+    if not admin_email:
+        return "Not found.", 404
+
+    connection = get_connection()
+
+    try:
+        owner = connection.execute("""
+            SELECT email
+            FROM users
+            WHERE id = ?
+              AND business_id = ?
+        """, (
+            session["user_id"],
+            session["business_id"]
+        )).fetchone()
+
+        if (
+            owner is None
+            or owner["email"].strip().lower() != admin_email
+        ):
+            return "Not found.", 404
+
+        stats = connection.execute("""
+            SELECT
+                (SELECT COUNT(*) FROM businesses)
+                    AS total_businesses,
+                (SELECT COUNT(*) FROM subscriptions
+                    WHERE status = 'active')
+                    AS active_businesses,
+                (SELECT COUNT(*) FROM subscriptions
+                    WHERE status = 'trialing')
+                    AS trial_businesses,
+                (SELECT COUNT(*) FROM subscriptions
+                    WHERE status = 'expired')
+                    AS expired_businesses,
+                (SELECT COUNT(*) FROM subscriptions
+                    WHERE status = 'active'
+                      AND plan_name <> 'free_trial')
+                    AS paid_businesses,
+                (SELECT COUNT(*) FROM businesses
+                    WHERE DATE(created_at) = CURRENT_DATE)
+                    AS registrations_today,
+                (SELECT COALESCE(SUM(amount), 0)
+                    FROM subscription_payments
+                    WHERE status = 'successful'
+                      AND provider = 'paystack'
+                      AND UPPER(currency) = 'NGN')
+                    AS total_revenue,
+                (SELECT COUNT(*) FROM subscription_payments
+                    WHERE status = 'successful'
+                      AND provider = 'paystack'
+                      AND UPPER(currency) = 'NGN')
+                    AS successful_payments
+        """).fetchone()
+
+        recent_businesses = connection.execute("""
+            SELECT
+                b.business_name,
+                b.created_at,
+                s.plan_name,
+                s.status
+            FROM businesses b
+            LEFT JOIN subscriptions s
+                ON s.business_id = b.id
+            ORDER BY b.created_at DESC
+            LIMIT 10
+        """).fetchall()
+
+    finally:
+        connection.close()
+
+    return render_template(
+        "admin.html",
+        stats=stats,
+        recent_businesses=recent_businesses
+    )
+
 @app.route("/inventory")
 @login_required
 @subscription_required
